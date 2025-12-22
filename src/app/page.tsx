@@ -1,22 +1,17 @@
-import {HydrationBoundary} from "@tanstack/react-query";
-import {getQueryClient, trpc} from "@/trpc/server";
-import {dehydrate} from "@tanstack/query-core";
+import {requireAuth} from "@/lib/auth-utils";
+import {caller} from "@/trpc/server";
+import {LogoutButton} from "@/app/logout";
 
-import {Client} from "@/app/client";
-import {Suspense} from "react";
+const Page = async () => {
+    await requireAuth();
 
-const Page = () => {
-    const queryClient = getQueryClient();
-
-    void queryClient.prefetchQuery(trpc.getUsers.queryOptions());
+    const data = await caller.getUsers();
 
     return (
-        <div>
-            <HydrationBoundary state={dehydrate(queryClient)}>
-                <Suspense fallback={<p>Loading...</p>}>
-                    <Client/>
-                </Suspense>
-            </HydrationBoundary>
+        <div className="min-h-screen min-w-screen flex items-center justify-center flex-col gap-y-6">
+            protected server component
+            {JSON.stringify(data, null, 2)}
+            <LogoutButton/>
         </div>
     );
 }
