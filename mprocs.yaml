@@ -1,0 +1,16 @@
+
+# if windows
+procs:
+  inngest:
+    cmd: [ "npm.cmd","run","inngest:dev" ]
+
+  next:
+    cmd: [ "npm.cmd","run","dev" ]
+
+# if linux or macos
+#procs:
+#  inngest:
+#    cmd: [ "npm","run","inngest:dev" ]
+#
+#  next:
+#    cmd: [ "npm","run","dev" ]
