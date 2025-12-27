@@ -11,6 +11,7 @@ import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {authClient} from "@/lib/auth-client";
 import {toast} from "sonner";
+import Image from "next/image";
 
 
 const registerSchema = z.object({
@@ -76,6 +77,7 @@ export function RegisterForm() {
                                             type="button"
                                             disabled={isPending}
                                         >
+                                            <Image src="/images/github.svg" alt="Github logo" width={20} height={20}/>
                                             Continue with Github
                                         </Button>
                                         <Button
@@ -84,6 +86,7 @@ export function RegisterForm() {
                                             type="button"
                                             disabled={isPending}
                                         >
+                                            <Image src="/images/google.svg" alt="Google logo" width={20} height={20}/>
                                             Continue with Google
                                         </Button>
                                     </div>
