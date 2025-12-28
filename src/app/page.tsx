@@ -7,10 +7,10 @@ import {LogoutButton} from "@/app/logout";
 import {Button} from "@/components/ui/button";
 
 
-const Page = async () => {
+const Page = () => {
     const trpc = useTRPC();
     const queryClient = useQueryClient();
-    const {data} = await useQuery(trpc.getWorkflows.queryOptions());
+    const {data, isLoading} = useQuery(trpc.getWorkflows.queryOptions());
 
     const create = useMutation(trpc.createWorkflows.mutationOptions({
         onSuccess: () => {
@@ -18,10 +18,15 @@ const Page = async () => {
         }
     }));
 
+    const testAi = useMutation(trpc.testAi.mutationOptions());
+
     return (
         <div className="min-h-screen min-w-screen flex items-center justify-center flex-col gap-y-6">
             protected server component
             {JSON.stringify(data, null, 2)}
+            <Button disabled={testAi.isPending} onClick={() => testAi.mutate()}>
+                Test AI
+            </Button>
             <Button disabled={create.isPending} onClick={() => create.mutate()}>
                 Create Workflow
             </Button>
