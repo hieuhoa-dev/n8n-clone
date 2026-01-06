@@ -2,13 +2,20 @@ import {requireAuth} from "@/lib/auth-utils";
 import {prefetchWorkflows} from "@/features/workflows/server/prefetch";
 import {HydrateClient} from "@/trpc/server";
 import {ErrorBoundary} from "react-error-boundary";
+import type {SearchParams} from "nuqs/server";
 import {Suspense} from "react";
 import {WorkflowsContainer, WorkflowsList} from "@/features/workflows/components/workflows";
+import {workflowsParamLoader} from "@/features/workflows/server/params-loader";
 
-const page = async () => {
+type Props = {
+    searchParams: Promise<SearchParams>;
+};
+
+const page = async ({searchParams}: Props) => {
     await requireAuth();
+    const params = await workflowsParamLoader(searchParams);
 
-    prefetchWorkflows();
+    prefetchWorkflows({});
 
     return (
         <WorkflowsContainer>
