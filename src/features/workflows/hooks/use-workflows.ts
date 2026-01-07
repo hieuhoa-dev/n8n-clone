@@ -13,7 +13,7 @@ export const useSuspenseWorkflows = () => {
 }
 
 /**
- * Hook to create new workflows.
+ * Hook to create new workflow.
  */
 export const useCreateWorkflow = () => {
     const queryClient = useQueryClient();
@@ -26,6 +26,26 @@ export const useCreateWorkflow = () => {
         },
         onError: (error) => {
             toast.error(`Failed to create workflow: ${error.message}`);
+        },
+    }));
+}
+
+/**
+ * Hook to remove a workflow.
+ */
+export const useDeleteWorkflow = () => {
+    const queryClient = useQueryClient();
+    const trpc = useTRPC();
+
+    return useMutation(trpc.workflows.remove.mutationOptions({
+        onSuccess: (data) => {
+            toast.success(`Workflow "${data.name}" deleted successfully.`)
+            queryClient.invalidateQueries(trpc.workflows.getMany.queryOptions({}));
+            queryClient.invalidateQueries(trpc.workflows.getOne.queryFilter({id: data.id}));
+
+        },
+        onError: (error) => {
+            toast.error(`Failed to delete workflow: ${error.message}`);
         },
     }));
 }

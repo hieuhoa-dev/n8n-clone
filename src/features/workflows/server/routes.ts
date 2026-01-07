@@ -8,7 +8,7 @@ import {PAGINATION} from "@/config/constants";
 
 export const workflowsRoute = createTRPCRouter({
     create: premiumProcedure.mutation(async ({ctx}) => {
-        return prisma.worflow.create({
+        return prisma.workflow.create({
             data: {
                 name: generateSlug(3),
                 userId: ctx.auth.user.id,
@@ -18,7 +18,7 @@ export const workflowsRoute = createTRPCRouter({
     remove: protectedProcedure
         .input(z.object({id: z.string()}))
         .mutation(async ({ctx, input}) => {
-            return prisma.worflow.delete({
+            return prisma.workflow.delete({
                 where: {
                     id: input.id,
                     userId: ctx.auth.user.id,
@@ -28,7 +28,7 @@ export const workflowsRoute = createTRPCRouter({
     updateName: protectedProcedure
         .input(z.object({id: z.string(), name: z.string().optional()}))
         .mutation(async ({ctx, input}) => {
-            return prisma.worflow.update({
+            return prisma.workflow.update({
                 where: {
                     id: input.id,
                     userId: ctx.auth.user.id,
@@ -41,7 +41,7 @@ export const workflowsRoute = createTRPCRouter({
     getOne: protectedProcedure
         .input(z.object({id: z.string()}))
         .query(async ({ctx, input}) => {
-            return prisma.worflow.findUnique({
+            return prisma.workflow.findUnique({
                 where: {
                     id: input.id,
                     userId: ctx.auth.user.id,
@@ -61,7 +61,7 @@ export const workflowsRoute = createTRPCRouter({
                 const {page, pageSize, search} = input;
 
                 const [items, totalCount] = await Promise.all([
-                    prisma.worflow.findMany({
+                    prisma.workflow.findMany({
                         skip: (page - 1) * pageSize,
                         take: pageSize,
                         where: {
@@ -75,7 +75,7 @@ export const workflowsRoute = createTRPCRouter({
                             updatedAt: 'desc',
                         },
                     }),
-                    prisma.worflow.count({
+                    prisma.workflow.count({
                         where: {
                             userId: ctx.auth.user.id,
                             name: {
