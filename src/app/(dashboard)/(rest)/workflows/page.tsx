@@ -4,7 +4,12 @@ import {HydrateClient} from "@/trpc/server";
 import {ErrorBoundary} from "react-error-boundary";
 import type {SearchParams} from "nuqs/server";
 import {Suspense} from "react";
-import {WorkflowsContainer, WorkflowsList} from "@/features/workflows/components/workflows";
+import {
+    WorkflowsContainer,
+    WorkflowsError,
+    WorkflowsList,
+    WorkflowsLoading
+} from "@/features/workflows/components/workflows";
 import {workflowsParamLoader} from "@/features/workflows/server/params-loader";
 
 type Props = {
@@ -15,13 +20,13 @@ const page = async ({searchParams}: Props) => {
     await requireAuth();
     const params = await workflowsParamLoader(searchParams);
 
-    prefetchWorkflows({});
+    prefetchWorkflows(params);
 
     return (
         <WorkflowsContainer>
             <HydrateClient>
-                <ErrorBoundary fallback={<p>Error!</p>}>
-                    <Suspense fallback={<p>Loading...</p>}>
+                <ErrorBoundary fallback={<WorkflowsError/>}>
+                    <Suspense fallback={<WorkflowsLoading/>}>
                         <WorkflowsList/>
                     </Suspense>
                 </ErrorBoundary>

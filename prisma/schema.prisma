@@ -23,7 +23,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
-  workflows    Worflow[]
+  workflows    Workflow[]
 
   @@unique([email])
   @@map("user")
@@ -77,7 +77,7 @@ model Verification {
   @@map("verification")
 }
 
-model Worflow {
+model Workflow {
   id          String   @id @default(cuid())
   name        String
   createdAt   DateTime @default(now())
