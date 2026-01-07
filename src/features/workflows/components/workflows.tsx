@@ -152,7 +152,7 @@ export const WorkflowItem = ({data}: { data: WorkflowModel }) => {
                 <>
                     Updated {formatDistanceToNow(data.updatedAt, {addSuffix: true})}{" "}
                     &bull; Created{" "}
-                    {formatDistanceToNow(data.updatedAt, {addSuffix: true})}
+                    {formatDistanceToNow(data.createdAt, {addSuffix: true})}
                 </>
             }
             image={
