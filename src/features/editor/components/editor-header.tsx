@@ -11,15 +11,46 @@ import {
     BreadcrumbSeparator
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
-import {useSuspenseWorkflow, useUpdateWorkflowName} from "@/features/workflows/hooks/use-workflows";
+import {useSuspenseWorkflow, useUpdateWorkflow, useUpdateWorkflowName} from "@/features/workflows/hooks/use-workflows";
 import {useEffect, useRef, useState} from "react";
 import {Input} from "@/components/ui/input";
+import {useAtomValue} from "jotai";
+import {editorAtom} from "@/features/editor/store/atoms";
+
 
 export const EditorSaveButton = ({workflowId}: { workflowId: string }) => {
+    const editor = useAtomValue(editorAtom);
+    const saveWorkflow = useUpdateWorkflow();
+
+    const handleSave = () => {
+        if (!editor) return;
+
+        const nodes = editor.getNodes();
+        const edges = editor.getEdges();
+
+        saveWorkflow.mutate({
+            id: workflowId,
+            nodes: nodes,
+            edges: edges
+        });
+    }
+
+    // Save on Ctrl+S / Cmd+S
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+                e.preventDefault();
+                handleSave();
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [handleSave]);
+
     return (
         <div className="ml-auto">
-            <Button size="sm" onClick={() => {
-            }} disabled={false}>
+            <Button size="sm" onClick={handleSave} disabled={saveWorkflow.isPending}>
                 <SaveIcon className="size-4"/>
             </Button>
         </div>
