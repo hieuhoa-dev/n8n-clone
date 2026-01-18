@@ -33,38 +33,34 @@ import {Button} from "@/components/ui/button";
 
 const formSchema = z.object({
     endpoint: z.url("Please enter a valid URL"),
-    method: z.enum(["GET", "POST", "PUT", "DELETE"]),
+    method: z.enum(["GET", "POST", "PUT","PATCH", "DELETE"]),
     body: z
         .string()
         .optional()
     // .refine(), TODO: JSONS
 });
 
-export type FormType = z.infer<typeof formSchema>;
+export type HttpRequestFormValues = z.infer<typeof formSchema>;
 
 interface Props {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onSubmit: (values: FormType) => void;
-    defaultEndpoint?: string;
-    defaultMethod?: "GET" | "POST" | "PUT" | "DELETE";
-    defaultBody?: string;
+    onSubmit: (values: HttpRequestFormValues) => void;
+    defaultValues?: Partial<HttpRequestFormValues>;
 }
 
 export const HttpRequestDialog = ({
                                       open,
                                       onOpenChange,
                                       onSubmit,
-                                      defaultEndpoint = "",
-                                      defaultMethod = "GET",
-                                      defaultBody = "",
+                                      defaultValues = {},
                                   }: Props) => {
-    const form = useForm<FormType>({
+    const form = useForm<HttpRequestFormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
-            endpoint: defaultEndpoint,
-            method: defaultMethod,
-            body: defaultBody,
+            endpoint: defaultValues.endpoint || "",
+            method: defaultValues.method || "GET",
+            body: defaultValues.body || "",
         },
     });
 
@@ -79,12 +75,12 @@ export const HttpRequestDialog = ({
     useEffect(() => {
         if (open) {
             form.reset({
-                endpoint: defaultEndpoint,
-                method: defaultMethod,
-                body: defaultBody,
+                endpoint: defaultValues.endpoint || "",
+                method: defaultValues.method || "GET",
+                body: defaultValues.body || "",
             });
         }
-    }, [defaultEndpoint, defaultMethod, defaultBody, form]);
+    }, [open, defaultValues, form]);
 
 
     return (

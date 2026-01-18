@@ -21,10 +21,12 @@ import {useSuspenseWorkflow} from "@/features/workflows/hooks/use-workflows";
 import {ErrorView, LoadingView} from "@/components/entity-components";
 
 import '@xyflow/react/dist/style.css';
-import {useCallback, useState} from "react";
+import {useCallback, useMemo, useState} from "react";
 import {nodeComponents} from "@/config/node-components";
 import {AddNodeButton} from "./add-node-button";
 import {editorAtom} from "@/features/editor/store/atoms";
+import {NodeType} from "@/generated/prisma/enums";
+import {ExecuteWorkButton} from "@/features/editor/components/execute-work-button";
 
 
 export const EditorLoading = () => {
@@ -57,6 +59,9 @@ export const Editor = ({workflowId}: { workflowId: string }) => {
         [],
     );
 
+    const hasManualTrigger = useMemo(() => {
+        return nodes.some(node => node.type === NodeType.MANUAL_TRIGGER);
+    }, [nodes]);
 
     return (
         <div className="size-full">
@@ -84,6 +89,11 @@ export const Editor = ({workflowId}: { workflowId: string }) => {
                 <Panel position="top-right">
                     <AddNodeButton/>
                 </Panel>
+                {hasManualTrigger && (
+                    <Panel position="bottom-center">
+                        <ExecuteWorkButton workflowId={workflowId}/>
+                    </Panel>
+                )}
             </ReactFlow>
         </div>
     );
