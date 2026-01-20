@@ -102,11 +102,6 @@ export const HttpRequestDialog = ({
                         Configure settings for the HTTP Request node.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="py-4">
-                    <p className="text-sm text-muted-foreground">
-                        Used to manually execute a workflow, no configuration available.
-                    </p>
-                </div>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8 pt-4">
                         <FormField
