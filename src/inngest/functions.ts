@@ -2,10 +2,11 @@ import {inngest} from "./client";
 import {NonRetriableError} from "inngest";
 import prisma from "@/lib/db";
 import {topologicalSort} from "@/inngest/utils";
-import {NodeType} from "@/generated/prisma/enums";
+
 import {getExecutor} from "@/features/executions/lib/executor-registry";
 import {httpRequestChannel} from "@/inngest/channels/http-request";
 import {manualTriggerChannel} from "@/inngest/channels/manual-trigger";
+import {googleFormTriggerChannel} from "@/inngest/channels/google-form-trigger";
 
 export const executeWorkflow = inngest.createFunction(
     {
@@ -17,6 +18,7 @@ export const executeWorkflow = inngest.createFunction(
         channels: [
             httpRequestChannel(),
             manualTriggerChannel(),
+            googleFormTriggerChannel(),
         ],
     },
     async ({event, step, publish}) => {
