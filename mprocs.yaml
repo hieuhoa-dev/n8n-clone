@@ -1,14 +1,19 @@
-
 # if windows
 procs:
+  ngrok:
+    cmd: [ "npm.cmd", "run", "ngrok:dev" ]
+
   inngest:
-    cmd: [ "npm.cmd","run","inngest:dev" ]
+    cmd: [ "npm.cmd", "run", "inngest:dev" ]
 
   next:
-    cmd: [ "npm.cmd","run","dev" ]
+    cmd: [ "npm.cmd", "run", "dev" ]
 
 # if linux or macos
 #procs:
+#  ngrok:
+#    cmd: [ "npm","run","ngrok:dev" ]
+
 #  inngest:
 #    cmd: [ "npm","run","inngest:dev" ]
 #

@@ -1,6 +1,7 @@
 import toposort from "toposort";
 import type {NodeModel as Node} from "@/generated/prisma/models/Node";
 import type {ConnectionModel as Connection} from "@/generated/prisma/models/Connection";
+import {inngest} from "@/inngest/client";
 
 export const topologicalSort = (
     nodes: Node[],
@@ -47,3 +48,14 @@ export const topologicalSort = (
     const nodeMap = new Map(nodes.map((node) => [node.id, node]));
     return sortedNodeIds.map((id) => nodeMap.get(id)!).filter(Boolean);
 };
+
+
+export const sendWorkflowExecution = async (data: {
+    workflowId: string;
+    [key: string]: any;
+}) => {
+    return inngest.send({
+        name: "workflows/execute.workflow",
+        data,
+    })
+}
