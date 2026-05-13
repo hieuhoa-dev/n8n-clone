@@ -7,6 +7,7 @@ import {getExecutor} from "@/features/executions/lib/executor-registry";
 import {httpRequestChannel} from "@/inngest/channels/http-request";
 import {manualTriggerChannel} from "@/inngest/channels/manual-trigger";
 import {googleFormTriggerChannel} from "@/inngest/channels/google-form-trigger";
+import {stripeTriggerChannel} from "@/inngest/channels/stripe-trigger";
 
 export const executeWorkflow = inngest.createFunction(
     {
@@ -19,6 +20,7 @@ export const executeWorkflow = inngest.createFunction(
             httpRequestChannel(),
             manualTriggerChannel(),
             googleFormTriggerChannel(),
+            stripeTriggerChannel(),
         ],
     },
     async ({event, step, publish}) => {
