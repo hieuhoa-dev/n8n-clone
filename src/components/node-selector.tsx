@@ -53,6 +53,24 @@ const executionNodes: NodeTypeOption[] = [
         description: "Makes HTTP requests to external APIs or services.",
         icon: GlobeIcon,
     },
+    {
+        type: NodeType.GEMINI,
+        label: "Gemini",
+        description: "Uses Google Gemini to generate text.",
+        icon: "/images/gemini.svg",
+    },
+    {
+        type: NodeType.OPENAI,
+        label: "Openai",
+        description: "Uses Openai to generate text.",
+        icon: "/images/openai.svg",
+    },
+    {
+        type: NodeType.ANTHROPIC,
+        label: "Anthropic",
+        description: "Uses Anthropic to generate text.",
+        icon: "/images/anthropic.svg",
+    },
 ];
 
 interface NodeSelectorProps {
