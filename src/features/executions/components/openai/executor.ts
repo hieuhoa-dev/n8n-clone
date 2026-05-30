@@ -5,6 +5,7 @@ import {createOpenAI} from "@ai-sdk/openai";
 import {openAiChannel} from "@/inngest/channels/openai";
 import {generateText} from "ai";
 import {AVAILABLE_MODELS} from "@/features/executions/components/openai/dialog";
+import prisma from "@/lib/db";
 
 Handlebars.registerHelper("json", (context) => {
     const jsonString = JSON.stringify(context, null, 2);
@@ -16,6 +17,7 @@ Handlebars.registerHelper("json", (context) => {
 type OpenAiData = {
     variableName?: string;
     model?: typeof AVAILABLE_MODELS[number];
+    credentialId?: string;
     systemPrompt?: string;
     userPrompt?: string;
 };
@@ -45,14 +47,14 @@ export const openAiExecutor: NodeExecutor<OpenAiData> = async (
         throw new NonRetriableError("OpenAi node: Variable name is missing");
     }
 
-    if (!data.userPrompt) {
+    if (!data.credentialId) {
         await publish(
             openAiChannel().status({
                 nodeId,
                 status: "error",
             }),
         );
-        throw new NonRetriableError("OpenAi node: User prompt is missing");
+        throw new NonRetriableError("OpenAI node: Credentials is missing");
     }
 
     if (!data.userPrompt) {
@@ -64,8 +66,6 @@ export const openAiExecutor: NodeExecutor<OpenAiData> = async (
         );
         throw new NonRetriableError("OpenAi node: User prompt is missing");
     }
-
-    // TODO: Throw error if credential is missing
 
     const systemPrompt = data.systemPrompt
         ? Handlebars.compile(data.systemPrompt)(context)
@@ -73,12 +73,20 @@ export const openAiExecutor: NodeExecutor<OpenAiData> = async (
 
     const userPrompt = Handlebars.compile(data.userPrompt)(context);
 
-    // TODO: Fetch credentials that user selected
+    const credential = await step.run("get-credential", () => {
+        return prisma.credential.findUnique({
+            where: {
+                id: data.credentialId,
+            },
+        });
+    })
 
-    const credentialValue = process.env.OPENAI_API_KEY!;
+    if (!credential) {
+        throw new NonRetriableError("OpenAI node: Credential not found");
+    }
 
     const openai = createOpenAI({
-        apiKey: credentialValue,
+        apiKey: credential.value,
     });
 
     try {

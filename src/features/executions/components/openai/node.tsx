@@ -11,6 +11,7 @@ import {fetchOpenAiRealtimeToken} from "@/features/executions/components/openai/
 
 type OpenAiNodeData = {
     variableName?: string;
+    credentialId?: string;
     model?: typeof AVAILABLE_MODELS[number];
     systemPrompt?: string;
     userPrompt?: string;

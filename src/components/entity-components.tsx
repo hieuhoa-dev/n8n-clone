@@ -60,10 +60,12 @@ export const EntityHeader = ({
                 </Button>
             )}
             {newButtonHref && !onNew && (
-                <Link href={newButtonHref} prefetch>
-                    <PlusIcon className='size-4'/>
-                    {newButtonLabel}
-                </Link>
+                <Button disabled={disabled} size="sm" asChild>
+                    <Link href={newButtonHref} prefetch>
+                        <PlusIcon className='size-4'/>
+                        {newButtonLabel}
+                    </Link>
+                </Button>
             )}
         </div>
     );

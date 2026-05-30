@@ -5,6 +5,7 @@ import {createAnthropic} from "@ai-sdk/anthropic";
 import {anthropicChannel} from "@/inngest/channels/anthropic";
 import {generateText} from "ai";
 import {AVAILABLE_MODELS} from "@/features/executions/components/anthropic/dialog";
+import prisma from "@/lib/db";
 
 Handlebars.registerHelper("json", (context) => {
     const jsonString = JSON.stringify(context, null, 2);
@@ -16,6 +17,7 @@ Handlebars.registerHelper("json", (context) => {
 type AnthropicData = {
     variableName?: string;
     model?: typeof AVAILABLE_MODELS[number];
+    credentialId?: string;
     systemPrompt?: string;
     userPrompt?: string;
 };
@@ -45,14 +47,14 @@ export const anthropicExecutor: NodeExecutor<AnthropicData> = async (
         throw new NonRetriableError("Anthropic node: Variable name is missing");
     }
 
-    if (!data.userPrompt) {
+    if (!data.credentialId) {
         await publish(
             anthropicChannel().status({
                 nodeId,
                 status: "error",
             }),
         );
-        throw new NonRetriableError("Anthropic node: User prompt is missing");
+        throw new NonRetriableError("Anthropic node: Credentials is missing");
     }
 
     if (!data.userPrompt) {
@@ -65,7 +67,6 @@ export const anthropicExecutor: NodeExecutor<AnthropicData> = async (
         throw new NonRetriableError("Anthropic node: User prompt is missing");
     }
 
-    // TODO: Throw error if credential is missing
 
     const systemPrompt = data.systemPrompt
         ? Handlebars.compile(data.systemPrompt)(context)
@@ -73,12 +74,20 @@ export const anthropicExecutor: NodeExecutor<AnthropicData> = async (
 
     const userPrompt = Handlebars.compile(data.userPrompt)(context);
 
-    // TODO: Fetch credentials that user selected
+    const credential = await step.run("get-credential", () => {
+        return prisma.credential.findUnique({
+            where: {
+                id: data.credentialId,
+            },
+        });
+    })
 
-    const credentialValue = process.env.OPENAI_API_KEY!;
+    if (!credential) {
+        throw new NonRetriableError("Anthropic node: Credential not found");
+    }
 
     const anthropic = createAnthropic({
-        apiKey: credentialValue,
+        apiKey: credential.value,
     });
 
     try {

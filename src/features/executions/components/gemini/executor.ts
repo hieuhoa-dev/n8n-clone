@@ -5,6 +5,7 @@ import {createGoogleGenerativeAI} from "@ai-sdk/google";
 import {geminiChannel} from "@/inngest/channels/gemini";
 import {generateText} from "ai";
 import {AVAILABLE_MODELS} from "@/features/executions/components/gemini/dialog";
+import prisma from "@/lib/db";
 
 Handlebars.registerHelper("json", (context) => {
     const jsonString = JSON.stringify(context, null, 2);
@@ -18,6 +19,7 @@ type GeminiData = {
     model?: typeof AVAILABLE_MODELS[number];
     systemPrompt?: string;
     userPrompt?: string;
+    credentialId?: string;
 };
 
 export const geminiExecutor: NodeExecutor<GeminiData> = async (
@@ -45,14 +47,14 @@ export const geminiExecutor: NodeExecutor<GeminiData> = async (
         throw new NonRetriableError("Gemini node: Variable name is missing");
     }
 
-    if (!data.userPrompt) {
+    if (!data.credentialId) {
         await publish(
             geminiChannel().status({
                 nodeId,
                 status: "error",
             }),
         );
-        throw new NonRetriableError("Gemini node: User prompt is missing");
+        throw new NonRetriableError("Gemini node: Credentials is missing");
     }
 
     if (!data.userPrompt) {
@@ -64,8 +66,6 @@ export const geminiExecutor: NodeExecutor<GeminiData> = async (
         );
         throw new NonRetriableError("Gemini node: User prompt is missing");
     }
-
-    // TODO: Throw error if credential is missing
 
     const systemPrompt = data.systemPrompt
         ? Handlebars.compile(data.systemPrompt)(context)
@@ -73,12 +73,20 @@ export const geminiExecutor: NodeExecutor<GeminiData> = async (
 
     const userPrompt = Handlebars.compile(data.userPrompt)(context);
 
-    // TODO: Fetch credentials that user selected
+    const credential = await step.run("get-credential", () => {
+        return prisma.credential.findUnique({
+            where: {
+                id: data.credentialId,
+            },
+        });
+    })
 
-    const credentialValue = process.env.GOOGLE_GENERATIVE_AI_API_KEY!;
+    if (!credential) {
+        throw new NonRetriableError("Gemini node: Credential not found");
+    }
 
     const google = createGoogleGenerativeAI({
-        apiKey: credentialValue,
+        apiKey: credential.value,
     });
 
     try {
