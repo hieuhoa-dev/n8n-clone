@@ -42,7 +42,7 @@ const credentialTypeOptions = [
     {
         label: "Anthropic",
         value: CredentialType.ANTHROPIC,
-        logo: "/images/Anthropic.svg",
+        logo: "/images/anthropic.svg",
     }
 ]
 
