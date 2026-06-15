@@ -21,13 +21,6 @@ export const workflowsRoute = createTRPCRouter({
                 },
             });
 
-            await inngest.send({
-                name: "workflows/execute.workflow",
-                data: {
-                    workflowId: input.id,
-                },
-            });
-
             await sendWorkflowExecution({
                 workflowId: input.id,
             })
