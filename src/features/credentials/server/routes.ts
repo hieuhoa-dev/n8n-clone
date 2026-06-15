@@ -3,6 +3,7 @@ import prisma from "@/lib/db";
 import {z} from "zod";
 import {PAGINATION} from "@/config/constants";
 import {CredentialType} from "@/generated/prisma/enums";
+import {encrypt} from "@/lib/encryption";
 
 
 export const credentialsRoute = createTRPCRouter({
@@ -20,7 +21,7 @@ export const credentialsRoute = createTRPCRouter({
                     name,
                     userId: ctx.auth.user.id,
                     type,
-                    value, // TODO: Encrypt value before saving
+                    value: encrypt(value),
                 },
             })
         }),
@@ -43,7 +44,7 @@ export const credentialsRoute = createTRPCRouter({
             value: z.string().min(1, "Value is required"),
         }))
         .mutation(async ({ctx, input}) => {
-            const {id, name, type} = input;
+            const {id, name, type, value} = input;
 
             return prisma.credential.update({
                 where: {
@@ -53,7 +54,7 @@ export const credentialsRoute = createTRPCRouter({
                 data: {
                     name,
                     type,
-                    value: input.value, // TODO: Encrypt value before saving
+                    value: encrypt(value),
                 },
             })
 
