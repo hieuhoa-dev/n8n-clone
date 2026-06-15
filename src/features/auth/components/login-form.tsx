@@ -32,6 +32,34 @@ export function LoginForm() {
         },
     });
 
+    const signInGithub = async () => {
+        await authClient.signIn.social({
+            provider: "github",
+            callbackURL: "/",
+        }, {
+            onSuccess: () => {
+                router.push("/");
+            },
+            onError: () => {
+                toast.error("Something went wrong. Please try again.");
+            }
+        });
+    }
+
+    const signInGoogle = async () => {
+        await authClient.signIn.social({
+            provider: "google",
+            callbackURL: "/",
+        }, {
+            onSuccess: () => {
+                router.push("/");
+            },
+            onError: () => {
+                toast.error("Something went wrong. Please try again.");
+            }
+        });
+    }
+
     const onSubmit = async (values: LoginFormValues) => {
         await authClient.signIn.email({
             email: values.email,
@@ -72,6 +100,7 @@ export function LoginForm() {
                                             className="w-full"
                                             type="button"
                                             disabled={isPending}
+                                            onClick={signInGithub}
                                         >
                                             <Image src="/images/github.svg" alt="Github logo" width={20} height={20}/>
                                             Continue with Github
@@ -81,6 +110,7 @@ export function LoginForm() {
                                             className="w-full"
                                             type="button"
                                             disabled={isPending}
+                                            onClick={signInGoogle}
                                         >
                                             <Image src="/images/google.svg" alt="Google logo" width={20} height={20}/>
                                             Continue with Google
