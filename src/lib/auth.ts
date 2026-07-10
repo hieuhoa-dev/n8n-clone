@@ -3,6 +3,8 @@ import {betterAuth} from "better-auth";
 import {prismaAdapter} from "better-auth/adapters/prisma";
 import prisma from "@/lib/db";
 import {polarClient} from "./polar";
+import { jwt } from "better-auth/plugins";
+import {oauthProvider} from "@better-auth/oauth-provider";
 
 export const auth = betterAuth({
     database: prismaAdapter(prisma, {
@@ -23,6 +25,13 @@ export const auth = betterAuth({
         },
     },
     plugins: [
+        jwt(),
+        oauthProvider({
+            loginPage: "/login",
+            consentPage: "/consent",
+            allowDynamicClientRegistration: true,
+            allowUnauthenticatedClientRegistration: true,
+        }),
         polar({
             client: polarClient,
             createCustomerOnSignUp: true,

@@ -14,32 +14,38 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  workflows    Workflow[]
-  credentials  Credential[]
+  id                 String              @id
+  name               String
+  email              String
+  emailVerified      Boolean             @default(false)
+  image              String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  sessions           Session[]
+  accounts           Account[]
+  workflows          Workflow[]
+  credentials        Credential[]
+  oauthClients       OauthClient[]
+  oauthRefreshTokens OauthRefreshToken[]
+  oauthAccessTokens  OauthAccessToken[]
+  oauthConsents      OauthConsent[]
 
   @@unique([email])
   @@map("user")
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 String              @id
+  expiresAt          DateTime
+  token              String
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  ipAddress          String?
+  userAgent          String?
+  userId             String
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oauthRefreshTokens OauthRefreshToken[]
+  oauthAccessTokens  OauthAccessToken[]
 
   @@unique([token])
   @@index([userId])
@@ -79,17 +85,17 @@ model Verification {
 }
 
 model Credential {
-  id          String   @id @default(cuid())
-  name        String
-  value       String
-  type        CredentialType
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String         @id @default(cuid())
+  name      String
+  value     String
+  type      CredentialType
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
 
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  node      Node[]
+  node Node[]
 
   @@map("credential")
 }
@@ -101,17 +107,18 @@ enum CredentialType {
 }
 
 model Workflow {
-  id          String   @id @default(cuid())
-  name        String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   nodes       Node[]
   connections Connection[]
-  executions   Execution[]
+  executions  Execution[]
 
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@map("workflow")
 }
 
@@ -129,14 +136,14 @@ enum NodeType {
 }
 
 model Node {
-  id          String   @id @default(cuid())
-  workflowId  String
-  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  workflowId String
+  workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
 
-  name        String
-  type        NodeType
-  position    Json
-  data        Json @default("{}")
+  name     String
+  type     NodeType
+  position Json
+  data     Json     @default("{}")
 
   credentialId String?
   credential   Credential? @relation(fields: [credentialId], references: [id], onDelete: SetNull)
@@ -144,26 +151,27 @@ model Node {
   outputConnections Connection[] @relation("FromNode")
   inputConnections  Connection[] @relation("ToNode")
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@map("node")
 }
 
 model Connection {
-  id            String   @id @default(cuid())
-  workflowId    String
-  workflow      Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  workflowId String
+  workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
 
-  fromNodeId    String
-  fromNode      Node @relation("FromNode", fields: [fromNodeId], references: [id], onDelete: Cascade)
-  toNodeId      String
-  toNode        Node @relation("ToNode", fields: [toNodeId], references: [id], onDelete: Cascade)
+  fromNodeId String
+  fromNode   Node   @relation("FromNode", fields: [fromNodeId], references: [id], onDelete: Cascade)
+  toNodeId   String
+  toNode     Node   @relation("ToNode", fields: [toNodeId], references: [id], onDelete: Cascade)
 
-  fromOutput    String @default("main")
-  toInput       String @default("main")
+  fromOutput String @default("main")
+  toInput    String @default("main")
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([fromNodeId, toNodeId, fromOutput, toInput])
   @@map("connection")
@@ -176,20 +184,113 @@ enum ExecutionStatus {
 }
 
 model Execution {
-  id          String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  workflowId  String
-  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowId String
+  workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
 
-  status      ExecutionStatus @default(RUNNING)
-  error       String? @db.Text
-  errorStack  String? @db.Text
+  status     ExecutionStatus @default(RUNNING)
+  error      String?         @db.Text
+  errorStack String?         @db.Text
 
-  startedAt   DateTime @default(now())
-  completedAt   DateTime ?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
 
   inngestEventId String @unique
 
-  output      Json?
+  output Json?
+
   @@map("execution")
+}
+
+model OauthClient {
+  id                      String              @id
+  clientId                String              @unique
+  clientSecret            String?
+  disabled                Boolean?
+  skipConsent             Boolean?
+  enableEndSession        Boolean?
+  subjectType             String?
+  scopes                  String[]
+  user                    User?               @relation(fields: [userId], references: [id])
+  userId                  String?
+  referenceId             String?
+  createdAt               DateTime?           @db.Timestamptz(3)
+  updatedAt               DateTime?           @db.Timestamptz(3)
+  name                    String?
+  uri                     String?
+  icon                    String?
+  contacts                String[]
+  tos                     String?
+  policy                  String?
+  softwareId              String?
+  softwareVersion         String?
+  softwareStatement       String?
+  redirectUris            String[]
+  postLogoutRedirectUris  String[]
+  tokenEndpointAuthMethod String?
+  grantTypes              String[]
+  responseTypes           String[]
+  public                  Boolean?
+  type                    String?
+  requirePKCE             Boolean?
+  metadata                Json?
+  oauthRefreshTokens      OauthRefreshToken[]
+  oauthAccessTokens       OauthAccessToken[]
+  oauthConsents           OauthConsent[]
+
+  @@map("oauthClient")
+}
+
+model OauthRefreshToken {
+  id                String             @id
+  token             String
+  client            OauthClient        @relation(fields: [clientId], references: [clientId])
+  clientId          String
+  session           Session?           @relation(fields: [sessionId], references: [id])
+  sessionId         String?
+  user              User               @relation(fields: [userId], references: [id])
+  userId            String
+  referenceId       String?
+  scopes            String[]
+  revoked           DateTime?          @db.Timestamptz(3)
+  authTime          DateTime?          @db.Timestamptz(3)
+  createdAt         DateTime           @db.Timestamptz(3)
+  expiresAt         DateTime           @db.Timestamptz(3)
+  oauthAccessTokens OauthAccessToken[]
+
+  @@map("oauthRefreshToken")
+}
+
+model OauthAccessToken {
+  id          String             @id
+  token       String             @unique
+  client      OauthClient        @relation(fields: [clientId], references: [clientId])
+  clientId    String
+  session     Session?           @relation(fields: [sessionId], references: [id])
+  sessionId   String?
+  refresh     OauthRefreshToken? @relation(fields: [refreshId], references: [id])
+  refreshId   String?
+  user        User?              @relation(fields: [userId], references: [id])
+  userId      String?
+  referenceId String?
+  scopes      String[]
+  createdAt   DateTime           @db.Timestamptz(3)
+  expiresAt   DateTime           @db.Timestamptz(3)
+
+  @@map("oauthAccessToken")
+}
+
+model OauthConsent {
+  id          String      @id
+  user        User        @relation(fields: [userId], references: [id])
+  userId      String
+  client      OauthClient @relation(fields: [clientId], references: [clientId])
+  clientId    String
+  referenceId String?
+  scopes      String[]
+  createdAt   DateTime    @db.Timestamptz(3)
+  updatedAt   DateTime    @db.Timestamptz(3)
+
+  @@map("oauthConsent")
 }
