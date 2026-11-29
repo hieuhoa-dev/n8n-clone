@@ -39,31 +39,3 @@ export const GET = async (): Promise<Response> => {
     );
 };
 
-
-
-// import {auth} from "@/lib/auth";
-// import {authServerMetadata} from "@better-auth/oauth-provider";
-// import type {GenericEndpointContext} from "@better-auth/core";
-// export const GET = async (req: Request): Promise<Response> => {
-//     // Lấy context từ auth handler để gọi authServerMetadata
-//     const response = await auth.handler(req);
-//     // Nếu auth handler trả về metadata, augment với dynamic_client_registration_supported
-//     if (response.status === 200) {
-//         const data = await response.json();
-//         return new Response(
-//             JSON.stringify({
-//                 ...data,
-//                 // Field bắt buộc để VS Code/Cursor biết DCR được hỗ trợ
-//                 dynamic_client_registration_supported: true,
-//             }),
-//             {
-//                 headers: {
-//                     "Content-Type": "application/json",
-//                     "Cache-Control": "public, max-age=15, stale-while-revalidate=15",
-//                 },
-//             },
-//         );
-//     }
-
-//      return response;
-// };
