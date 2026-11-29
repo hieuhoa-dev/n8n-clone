@@ -19,25 +19,16 @@ export const topologicalSort = (
         conn.toNodeId,
     ]);
 
-    // Add nodes with no connections as self-edges to ensure they're included
-    const connectedNodeIds = new Set();
-    for (const conn of connections) {
-        connectedNodeIds.add(conn.fromNodeId);
-        connectedNodeIds.add(conn.toNodeId);
-    }
-
-    for (const node of nodes) {
-        if (!connectedNodeIds.has(node.id)) {
-            edges.push([node.id, node.id]);
-        }
-    }
-
-    // Perform topological sort
+    // Perform topological sort.
+    // toposort.array nhận cả danh sách node → node chưa nối vẫn có trong kết quả.
+    // (Cách cũ thêm self-edge [id, id] cho node lẻ, nhưng toposort coi self-edge
+    // là vòng lặp → workflow có node chưa nối luôn lỗi "Workflow contains a cycle.")
     let sortedNodeIds: string[];
     try {
-        sortedNodeIds = toposort(edges);
-        // Remove duplicate {from self-edges}
-        sortedNodeIds = [...new Set(sortedNodeIds)];
+        sortedNodeIds = toposort.array(
+            nodes.map((node) => node.id),
+            edges,
+        );
     } catch (error) {
         if (error instanceof Error && error.message.includes("Cyclic")) {
             throw new Error("Workflow contains a cycle.");
